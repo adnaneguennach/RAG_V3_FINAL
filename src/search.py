@@ -4,7 +4,7 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-import bm25s
+from .bm25 import BM25
 from tqdm import tqdm
 
 from .models import (
@@ -13,6 +13,7 @@ from .models import (
     RagDataset,
     StudentSearchResults
 )
+import pickle
 
 INDEX_DIR = "data/processed"
 METADATA_PATH = f"{INDEX_DIR}/metadata.json"
@@ -26,7 +27,7 @@ def load_metadata() -> list[dict[str, Any]]:
         ``first_character_index``, and ``last_character_index``.
     """
     with open(METADATA_PATH, "r", encoding="utf-8") as f:
-        data: list[dict[str, Any]] = json.load(f)
+        data = pickle.load(f)
         return data
 
 
@@ -44,7 +45,6 @@ class RAG_search:
         self.results: list[Any] = []
         self.chunks: list[dict[str, Any]] = []
         try:
-            self.bm25 = bm25s.BM25.load(path, load_corpus=False)
             self.metadata = load_metadata()
         except BaseException as e:
             print(e)
@@ -63,18 +63,11 @@ class RAG_search:
             SystemExit: If the index cannot be loaded or retrieval fails.
         """
         try:
-            query_tokens = bm25s.tokenize(query)
-            docs, _ = self.bm25.retrieve(query_tokens, k=self.config_k)
-
-            chunks = self.metadata
-
-            min_lst: list[MinimalSource] = []
-            for idx in docs[0]:
-                index = int(idx)
-                if index < 0 or index >= len(chunks):
-                    continue
-                min_lst.append(MinimalSource(**chunks[index]))
-
+            scores = self.metadata.get_score(BM25.tokenizer(query), k = 1)
+            idxs = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:1]
+            min_lst = [MinimalSource(file_path = self.metadata.chunks[i].file_path, first_character_index= self.metadata.chunks[i].first_character_index,
+                    last_character_index= self.metadata.chunks[i].last_character_index) for i in idxs]
+            
             x = MinimalSearchResults(
                 question_id=str(uuid.uuid4()),
                 question=query,

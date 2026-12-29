@@ -3,7 +3,6 @@ from pathlib import Path
 from typing import Any
 import pickle
 from .bm25 import BM25
-from tqdm import tqdm
 from .models import MinimalSource
 
 
@@ -28,22 +27,25 @@ class RAG_Indexer:
         chunks = []
         start = 0
 
-        while(start < len(content)):
+        while (start < len(content)):
             end = start + self.max_chunk_size
             content_data = content[start:end]
             if content.split():
                 chunks.append({
-                    "page_content" : content_data,
-                    "metadata" : {
-                        "file_path" : str(file),
-                        "start_index" : start
+                    "page_content": content_data,
+                    "metadata": {
+                        "file_path": str(file),
+                        "start_index": start
                     }
                 })
             start = end
         return chunks
 
     def chunker_python(self, content, file):
-        separators = ["\nclass ", "\n\tdef " ,"\ndef ", "\n\n", "\n", "    ", " ", ""]
+        separators = [
+            "\nclass ", "\n\tdef ", "\ndef ", "\n\n",
+            "\n", "    ", " ", ""
+        ]
 
         chunks = []
 
@@ -57,9 +59,9 @@ class RAG_Indexer:
                     end = index + len(separator)
                     break
 
-            chunks.append({"page_content" : content[start:end], "metadata" : {
-                "file_path" : str(file),
-                "start_index" : start
+            chunks.append({"page_content": content[start:end], "metadata": {
+                "file_path": str(file),
+                "start_index": start
             }})
 
         return chunks
@@ -162,7 +164,7 @@ class RAG_Indexer:
     ) -> None:
         bm25_obj = BM25(min_list)
         output_path = Path(output_dir)
-        output_path.mkdir(parents= True, exist_ok = True)
+        output_path.mkdir(parents=True, exist_ok=True)
 
         with open(output_path / "indexes.pkl", "wb") as f:
             pickle.dump(bm25_obj, f)
@@ -171,7 +173,6 @@ class RAG_Indexer:
 
         with open(output_path / "metadata.json", "w") as f:
             json.dump(metadata, f, indent=4)
-        
 
     # def build_save_idx(
     #     self,
@@ -212,8 +213,7 @@ class RAG_Indexer:
         #     exit()
 
 
-
-#for i till widnow of sizes,
-# list of seperator loop on it 
-    # if u found it take the len index, thats the end 
-    # if not u take the end as the whole window max chunk size 
+# for i till widnow of sizes,
+# list of seperator loop on it
+    # if u found it take the len index, thats the end
+    # if not u take the end as the whole window max chunk size

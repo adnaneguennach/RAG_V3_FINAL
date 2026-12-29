@@ -24,7 +24,7 @@ class RAG:
                 exit()
             index_obj = RAG_Indexer(max_chunk_size=max_chunk_size)
             raw_content, min_list = index_obj.index_corpus()
-            
+
             index_obj.build_save_idx(raw_content, min_list)
         except BaseException as e:
             print(e)

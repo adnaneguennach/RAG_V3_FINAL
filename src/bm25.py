@@ -3,18 +3,23 @@ from collections import Counter
 from pathlib import Path
 import math
 
+
 class BM25:
     def __init__(self, chunks):
-        self.k = 0.75
-        self.b = 1
+        self.k = 2.0
+        self.b = 0.3
         self.chunks = chunks
         self.tokenized_chunks = []
         for chunk in chunks:
-            content = Path(chunk.file_path).read_text()[chunk.first_character_index:chunk.last_character_index]
-            data = f"{chunk.file_path} {chunk.file_path} {content}"
+            content = Path(chunk.file_path).read_text()[
+                chunk.first_character_index:chunk.last_character_index
+            ]
+            path = chunk.file_path
+            data = f"{path} {path} {path} {path} {content}"
             self.tokenized_chunks.append(self.tokenizer(data))
         self.N = len(self.tokenized_chunks)
-        self.avgdl = sum([len(c) for c in self.tokenized_chunks]) / self.N if self.N > 0 else 1
+        total = sum([len(c) for c in self.tokenized_chunks])
+        self.avgdl = total / self.N if self.N > 0 else 1
         self.df = Counter()
         for chunk in self.tokenized_chunks:
             for token in set(chunk):
@@ -26,7 +31,13 @@ class BM25:
             for c in chunks
         )
         words = []
+        stop = set(
+            "a an the is are was be to of in on for and or how what does do "
+            "i it this that with when which can from by as why".split()
+        )
         for word in cleaned_data.lower().split():
+            if word in stop:
+                continue
             words.append(word)
             if "_" in word:
                 words.extend(word.split("_"))
@@ -41,13 +52,13 @@ class BM25:
             score = 0.0
             for term in query:
                 if term in tf:
-                    idf = math.log(((self.N - self.df[term] + 0.5) / self.df[term] + 0.5)+1)  
-                    len_norm = (1 - self.b + self.b * (len(chunk)/ self.avgdl))
-                    ttf = tf[term] * (self.k + 1) / tf[term] + (self.k * len_norm)    
+                    df = self.df[term]
+                    idf = math.log(((self.N - df + 0.5) / df + 0.5) + 1)
+                    len_norm = 1 - self.b + self.b * (len(chunk) / self.avgdl)
+                    f = tf[term]
+                    ttf = f * (self.k + 1) / (f + self.k * len_norm)
 
                     score += idf * ttf
             scores.append(score)
-        
-        return scores
 
-    
+        return scores

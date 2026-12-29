@@ -4,7 +4,6 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-from .bm25 import BM25
 from tqdm import tqdm
 
 from .models import (
@@ -63,11 +62,21 @@ class RAG_search:
             SystemExit: If the index cannot be loaded or retrieval fails.
         """
         try:
-            scores = self.metadata.get_score(self.metadata.tokenizer(query))
-            idxs = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:1]
-            min_lst = [MinimalSource(file_path = self.metadata.chunks[i].file_path, first_character_index= self.metadata.chunks[i].first_character_index,
-                    last_character_index= self.metadata.chunks[i].last_character_index) for i in idxs]
-            
+            scores = self.metadata.get_score(
+                self.metadata.tokenizer(query)
+            )
+            idxs = sorted(
+                range(len(scores)), key=lambda i: scores[i], reverse=True
+            )[:self.config_k]
+            min_lst = []
+            for i in idxs:
+                chunk = self.metadata.chunks[i]
+                min_lst.append(MinimalSource(
+                    file_path=chunk.file_path,
+                    first_character_index=chunk.first_character_index,
+                    last_character_index=chunk.last_character_index,
+                ))
+
             x = MinimalSearchResults(
                 question_id=str(uuid.uuid4()),
                 question=query,

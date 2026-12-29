@@ -161,13 +161,16 @@ class RAG_Indexer:
         output_dir: str = "data/processed"
     ) -> None:
         bm25_obj = BM25(min_list)
-        print(source, min_list, "test")
         output_path = Path(output_dir)
         output_path.mkdir(parents= True, exist_ok = True)
 
         with open(output_path / "indexes.pkl", "wb") as f:
             pickle.dump(bm25_obj, f)
-        
+
+        metadata = [c.model_dump() for c in min_list]
+
+        with open(output_path / "metadata.json", "w") as f:
+            json.dump(metadata, f, indent=4)
         
 
     # def build_save_idx(

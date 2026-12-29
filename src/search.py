@@ -15,18 +15,18 @@ from .models import (
 )
 import pickle
 
-INDEX_DIR = "data/processed"
+INDEX_DIR = "data/processed/indexes.pkl"
 METADATA_PATH = f"{INDEX_DIR}/metadata.json"
 
 
-def load_metadata() -> list[dict[str, Any]]:
+def load_metadata():
     """Load chunk metadata from the JSON file produced by the indexer.
 
     Returns:
         A list of chunk metadata dicts, each with ``file_path``,
         ``first_character_index``, and ``last_character_index``.
     """
-    with open(METADATA_PATH, "r", encoding="utf-8") as f:
+    with open(INDEX_DIR, "rb") as f:
         data = pickle.load(f)
         return data
 
@@ -63,7 +63,7 @@ class RAG_search:
             SystemExit: If the index cannot be loaded or retrieval fails.
         """
         try:
-            scores = self.metadata.get_score(BM25.tokenizer(query), k = 1)
+            scores = self.metadata.get_score(self.metadata.tokenizer(query))
             idxs = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)[:1]
             min_lst = [MinimalSource(file_path = self.metadata.chunks[i].file_path, first_character_index= self.metadata.chunks[i].first_character_index,
                     last_character_index= self.metadata.chunks[i].last_character_index) for i in idxs]

@@ -1,3 +1,4 @@
+"""BM25 ranking over character-addressed chunks."""
 
 from collections import Counter
 from pathlib import Path
@@ -7,7 +8,13 @@ from .models import MinimalSource
 
 
 class BM25:
+    """Score chunks against a query with the BM25 ranking function."""
     def __init__(self, chunks: list[MinimalSource]) -> None:
+        """Read and tokenize every chunk and count document frequencies.
+
+        Args:
+            chunks: Chunk locations (file path and character range).
+        """
         self.k = 2.0
         self.b = 0.3
         self.chunks = chunks
@@ -28,6 +35,16 @@ class BM25:
                 self.df[token] += 1
 
     def tokenizer(self, chunks: str) -> list[str]:
+        """Split text into lowercase words, skipping common stop words.
+
+        Words containing underscores are kept and also split into their parts.
+
+        Args:
+            chunks: Text to tokenize.
+
+        Returns:
+            The list of tokens.
+        """
         cleaned_data = "".join(
             c if c.isalnum() or c == "_" else " "
             for c in chunks
@@ -47,6 +64,14 @@ class BM25:
         return words
 
     def get_score(self, query: list[str]) -> list[float]:
+        """Compute the BM25 score of every chunk for a query.
+
+        Args:
+            query: Query tokens.
+
+        Returns:
+            One score per chunk, in the same order as ``self.chunks``.
+        """
         scores = []
 
         for chunk in self.tokenized_chunks:

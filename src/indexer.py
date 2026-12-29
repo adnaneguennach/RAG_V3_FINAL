@@ -1,3 +1,5 @@
+"""Corpus chunking and index building."""
+
 import json
 from pathlib import Path
 from typing import Any
@@ -24,6 +26,15 @@ class RAG_Indexer:
         self.max_chunk_size = max_chunk_size
 
     def chunker_md(self, content: str, file: Path) -> list[Any]:
+        """Cut text into consecutive fixed-size chunks.
+
+        Args:
+            content: Full text of the file.
+            file: Path of the file.
+
+        Returns:
+            Chunks with their text, file path and start index.
+        """
         chunks = []
         start = 0
 
@@ -42,6 +53,15 @@ class RAG_Indexer:
         return chunks
 
     def chunker_python(self, content: str, file: Path) -> list[Any]:
+        """Chunk Python code, preferring to end at class or function breaks.
+
+        Args:
+            content: Full text of the file.
+            file: Path of the file.
+
+        Returns:
+            Chunks with their text, file path and start index.
+        """
         separators = [
             "\nclass ", "\n\tdef ", "\ndef ", "\n\n",
             "\n", "    ", " ", ""
@@ -162,6 +182,13 @@ class RAG_Indexer:
         min_list: list[MinimalSource],
         output_dir: str = "data/processed"
     ) -> None:
+        """Build the BM25 index and save it with the chunk metadata.
+
+        Args:
+            source: Chunk texts (unused; BM25 reads the files itself).
+            min_list: Chunk locations.
+            output_dir: Directory where the index and metadata are saved.
+        """
         bm25_obj = BM25(min_list)
         output_path = Path(output_dir)
         output_path.mkdir(parents=True, exist_ok=True)

@@ -1,3 +1,5 @@
+"""Retrieval against a saved BM25 index."""
+
 import json
 import os
 import uuid

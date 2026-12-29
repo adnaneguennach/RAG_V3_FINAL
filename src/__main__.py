@@ -1,3 +1,5 @@
+"""Command-line entry point for the RAG pipeline."""
+
 from typing import Optional, Union, Any
 
 import fire
@@ -81,7 +83,7 @@ class RAG:
             An error string if k is 0, otherwise None.
         """
         try:
-            if k <= 0:
+            if k <= 0 and k > 20:
                 return "K must be valid"
             search_obj = RAG_search(k=k)
             search_obj.search_dataset(dataset_path, save_directory)

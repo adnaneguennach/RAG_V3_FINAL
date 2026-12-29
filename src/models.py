@@ -1,3 +1,5 @@
+"""Pydantic models shared across the pipeline."""
+
 import uuid
 from typing import List
 

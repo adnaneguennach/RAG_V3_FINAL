@@ -3,9 +3,11 @@ from collections import Counter
 from pathlib import Path
 import math
 
+from .models import MinimalSource
+
 
 class BM25:
-    def __init__(self, chunks):
+    def __init__(self, chunks: list[MinimalSource]) -> None:
         self.k = 2.0
         self.b = 0.3
         self.chunks = chunks
@@ -20,12 +22,12 @@ class BM25:
         self.N = len(self.tokenized_chunks)
         total = sum([len(c) for c in self.tokenized_chunks])
         self.avgdl = total / self.N if self.N > 0 else 1
-        self.df = Counter()
-        for chunk in self.tokenized_chunks:
-            for token in set(chunk):
+        self.df: Counter[str] = Counter()
+        for tokens in self.tokenized_chunks:
+            for token in set(tokens):
                 self.df[token] += 1
 
-    def tokenizer(self, chunks):
+    def tokenizer(self, chunks: str) -> list[str]:
         cleaned_data = "".join(
             c if c.isalnum() or c == "_" else " "
             for c in chunks
@@ -44,7 +46,7 @@ class BM25:
 
         return words
 
-    def get_score(self, query):
+    def get_score(self, query: list[str]) -> list[float]:
         scores = []
 
         for chunk in self.tokenized_chunks:

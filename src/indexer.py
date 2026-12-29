@@ -23,7 +23,7 @@ class RAG_Indexer:
         self.path = Path(path)
         self.max_chunk_size = max_chunk_size
 
-    def chunker_md(self, content, file):
+    def chunker_md(self, content: str, file: Path) -> list[Any]:
         chunks = []
         start = 0
 
@@ -41,7 +41,7 @@ class RAG_Indexer:
             start = end
         return chunks
 
-    def chunker_python(self, content, file):
+    def chunker_python(self, content: str, file: Path) -> list[Any]:
         separators = [
             "\nclass ", "\n\tdef ", "\ndef ", "\n\n",
             "\n", "    ", " ", ""

@@ -6,6 +6,8 @@ from typing import Any
 
 from tqdm import tqdm
 
+from .bm25 import BM25
+
 from .models import (
     MinimalSearchResults,
     MinimalSource,
@@ -18,7 +20,7 @@ INDEX_DIR = "data/processed/indexes.pkl"
 METADATA_PATH = f"{INDEX_DIR}/metadata.json"
 
 
-def load_metadata():
+def load_metadata() -> BM25:
     """Load chunk metadata from the JSON file produced by the indexer.
 
     Returns:
@@ -26,7 +28,7 @@ def load_metadata():
         ``first_character_index``, and ``last_character_index``.
     """
     with open(INDEX_DIR, "rb") as f:
-        data = pickle.load(f)
+        data: BM25 = pickle.load(f)
         return data
 
 

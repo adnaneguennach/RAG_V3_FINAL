@@ -64,6 +64,8 @@ class RAG_answer:
                     "2. If the Context does not have the answer, "
                     "say exactly: 'I do not know.'\n"
                     "3. Be short and clear.\n\n"
+                    "4. Be sure to check the full required context, "
+                    "before the answer."
                     f"Context:\n{context}"
                 ),
             },
@@ -78,7 +80,7 @@ class RAG_answer:
         )
 
         model_inputs = (
-            self.tokenizer([text], return_tensors="pt").to(self.model.device)
+            self.tokenizer([text], return_tensors="pt")
         )
 
         generated_ids = self.model.generate(
@@ -109,12 +111,12 @@ class RAG_answer:
         search_data: list[dict[str, Any]] = search_obj.search(query)
 
         context = ""
-        for i, chunk in enumerate(search_data):
+        for chunk in search_data:
             path = Path(chunk["file_path"])
             content = path.read_text()
             start = chunk["first_character_index"]
             end = chunk["last_character_index"]
-            context += f"CONTEXT Number {i} : {content[start:end]}\n\n"
+            context += f"CONTEXT FILE {path}: {content[start:end]}\n\n"
 
         return self.generate(context, query)
 
@@ -141,12 +143,12 @@ class RAG_answer:
                 min_lst: list[dict[str, Any]] = sr["retrieved_sources"]
 
                 context = ""
-                for i, chunk in enumerate(min_lst):
+                for chunk in min_lst:
                     chunk_path = Path(chunk["file_path"])
                     start = chunk["first_character_index"]
                     end = chunk["last_character_index"]
                     snippet = chunk_path.read_text()[start:end]
-                    context += f"CONTEXT NUMBER {i} : {snippet}\n\n"
+                    context += f"CONTEXT FILE {chunk_path}: {snippet}\n\n"
 
                 answer_data = self.generate(context, question)
                 min_answer.append(

@@ -75,8 +75,8 @@ class RAG_Indexer:
             for separator in separators:
                 index = content.rfind(separator, start, end)
 
-                if index != -1:
-                    end = index + len(separator)
+                if index > 0:
+                    end = index
                     break
 
             chunks.append({"page_content": content[start:end], "metadata": {

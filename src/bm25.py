@@ -15,8 +15,8 @@ class BM25:
         Args:
             chunks: Chunk locations (file path and character range).
         """
-        self.k = 2.0
-        self.b = 0.3
+        self.k = 1.5
+        self.b = 0.7
         self.chunks = chunks
         self.tokenized_chunks = []
         for chunk in chunks:

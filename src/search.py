@@ -116,7 +116,7 @@ class RAG_search:
             SystemExit: If the dataset cannot be read or saved.
         """
         try:
-            with open(path, "r", encoding="utf-8") as f:
+            with open(path, "r") as f:
                 queries: dict[str, Any] = json.load(f)
 
             RagDataset(**queries)
